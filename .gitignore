@@ -11,3 +11,5 @@ dist/
 .mypy_cache/
 .venv/
 .ipynb_checkpoints/
+*.egg-info/
+*/_version.py
