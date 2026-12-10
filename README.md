@@ -2,6 +2,8 @@
 
 **StarWave** is a Python package for fitting stellar population parameters — initial mass function (IMF), star-formation history (SFH), distance modulus, and dust extinction — to resolved stellar populations observed as color-magnitude diagrams (CMDs). Inference is performed with **Sequential Neural Posterior Estimation (SNPE)**, making it both statistically rigorous and computationally efficient.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19863170.svg)](https://doi.org/10.5281/zenodo.19863170)
+
 ---
 
 ## Table of Contents
@@ -122,50 +124,7 @@ starwave/
 
 ## Quick Start
 
-```python
-import pandas as pd
-import numpy as np
-from starwave import StarWave
-
-# --- Load pre-processed inputs ------------------------------------------
-isodf  = pd.read_pickle("isochrones.pkl")   # multi-indexed on (age, [Fe/H], mass)
-asdf   = pd.read_pickle("artstar_db.pkl")   # artificial-star database
-obs    = np.load("observed_cmd.npy")         # shape (N_stars, N_bands)
-
-# --- Instantiate StarWave -----------------------------------------------
-sw = StarWave(
-    isodf        = isodf,
-    asdf         = asdf,
-    bands        = ["F606W", "F814W"],
-    band_lambdas = [5921.0, 8057.0],   # effective wavelengths in Å
-    imf_type     = "bpl",              # broken power-law IMF
-    sfh_type     = "gaussian",         # 2-D Gaussian SFH
-    dm_type      = "gaussian",
-    av_type      = "lognormal",
-    age_range    = (1.0, 13.4),        # Gyr
-    feh_range    = (-2.5, 0.0),
-)
-
-# --- (Optional) customise individual parameter priors -------------------
-sw.params["dm"].set(value=18.5, bounds=[18.0, 19.0], fixed=False)
-sw.params["sig_dm"].set(value=0.1, fixed=True)
-sw.params["av_logn_mu"].set(value=0.15, bounds=[0.05, 0.4], fixed=False)
-
-# Re-build the prior after any manual changes
-sw.make_prior(sw.params)
-
-# --- Run SNPE inference -------------------------------------------------
-posterior = sw.fit_cmd(
-    observed_cmd = obs,
-    n_rounds     = 5,
-    n_sims       = 500,
-    n_components = 50,     # Nyström kernel dimensions
-)
-
-# --- Draw posterior samples ---------------------------------------------
-samples = posterior.sample((2000,), x=sw.obs)
-print(samples.shape)   # (2000, n_free_params)
-```
+A comprehensive tutorial notebook is provided in nb/starwave_convergence_tutorial.ipynb
 
 ---
 
@@ -357,7 +316,7 @@ All IMF samplers operate in **log-mass space** for numerical stability.
 
 | `dm_type` | Model | Parameters |
 |---|---|---|
-| `'gaussian'` | $\mu \sim \mathcal{N}(\texttt{dm},\, \texttt{sig\_dm}^2)$ | `dm`, `sig_dm` |
+| `'gaussian'` | $`\mu \sim \mathcal{N}(\texttt{dm},\, \texttt{sig\_dm}^2)`$ | `dm`, `sig_dm` |
 | `'dg'` | Double Gaussian — models two populations at different distances | `mu1`, `deltamu`, `sigma1`, `sigma2`, `amprat` |
 
 ### Extinction Models
@@ -365,7 +324,7 @@ All IMF samplers operate in **log-mass space** for numerical stability.
 | `av_type` | Model | Parameters |
 |---|---|---|
 | `'lognormal'` | $A_V \sim \text{LogNormal}(\mu, \sigma)$ parameterised by mean and std | `av_logn_mu`, `av_logn_sigma` |
-| `'gaussian'` | $A_V \sim \mathcal{N}(\texttt{av},\, \texttt{sig\_av}^2)$ | `av`, `sig_av` |
+| `'gaussian'` | $`A_V \sim \mathcal{N}(\texttt{av},\, \texttt{sig\_av}^2)`$ | `av`, `sig_av` |
 
 Extinction is applied per-band using the **CCM89 law** (`extinction.ccm89`) with the effective wavelength specified in `band_lambdas`.
 
@@ -499,12 +458,27 @@ sw.make_prior(sw.params)
 If you use StarWave in your research, please cite:
 
 ```bibtex
-@software{starwave,
-  author  = {Ding, Keyi and Gennaro, Mario},
-  title   = {StarWave: fitting the stellar birth function of resolved stellar
-             populations with approximate Bayesian computation},
-  url     = {https://github.com/<your-org>/starwave},
-  year    = {2026},
+@software{vedant_chandra_2026_19863170,
+  author       = {Vedant Chandra and
+                  KeyiDing and
+                  Mario Gennaro and
+                  Joyce Lin},
+  title        = {Resolved-Stellar-Populations/starwave: Starwave
+                   Version 0.0.0
+                  },
+  month        = apr,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v0.0.0},
+  doi          = {10.5281/zenodo.19863170},
+  url          = {https://doi.org/10.5281/zenodo.19863170},
+  swhid        = {swh:1:dir:d7831f506334ac30b208960f72f3419711214ff4
+                   ;origin=https://doi.org/10.5281/zenodo.19863169;vi
+                   sit=swh:1:snp:f2a133d9b90845684b0f4a1bc12aace27369
+                   0315;anchor=swh:1:rel:8f0d5cba5b1d826d512fc710a020
+                   c8cdde6de197;path=Resolved-Stellar-Populations-
+                   starwave-ab1b442
+                  },
 }
 ```
 
