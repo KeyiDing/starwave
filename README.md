@@ -69,18 +69,11 @@ StarWave models the **stellar birth function** — the joint distribution of ste
 
 ## Installation
 
-Clone the repository and install the dependencies:
 
-```bash
-git clone https://github.com/<your-org>/starwave.git
-cd starwave
-pip install -r requirements.txt
+It is recommended to initialize a new conda environment, as StarWave uses some older versions of the dependent packages
+
 ```
-
-Alternatively, install directly:
-
-```bash
-pip install .
+pip install starwave
 ```
 
 > **Note:** StarWave requires PyTorch. If you need GPU support, install the appropriate PyTorch build for your CUDA version **before** installing StarWave. See [pytorch.org](https://pytorch.org/get-started/locally/).
