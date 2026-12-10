@@ -1,0 +1,155 @@
+[build-system]
+requires = [
+    "setuptools>=64",
+    "wheel",
+    "setuptools-scm>=8"
+]
+build-backend = "setuptools.build_meta"
+
+# ---------------------------------------------------------------------------
+# Project metadata
+# ---------------------------------------------------------------------------
+[project]
+name        = "starwave"
+dynamic     = ["version"]
+description = "Fitting the stellar birth function of resolved stellar populations with Sequential Neural Posterior Estimation (SNPE)"
+readme      = "README.md"
+license     = { text = "MIT" }
+requires-python = ">=3.9"
+
+authors = [
+    { name = "Mario Gennaro", email = "gennaro@stsci.edu" },
+    { name = "Keyi Ding", email = "kyding@umd.edu" },
+]
+
+keywords = [
+    "stellar populations",
+    "IMF",
+    "star formation history",
+    "color-magnitude diagram",
+    "simulation-based inference",
+    "approximate Bayesian computation",
+    "N-body",
+    "astronomy",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+
+# ---------------------------------------------------------------------------
+# Runtime dependencies
+# ---------------------------------------------------------------------------
+dependencies = [
+    # Numerical core
+    "numpy>=1.23",
+    "scipy<1.13",
+    "pandas>=1.5",
+
+    # Machine learning / inference
+    "scikit-learn>=1.1",
+    "torch>=2.0",
+    "sbi>=0.17,<0.23",          # API used (prepare_for_sbi / simulate_for_sbi)
+                                 # changed in 0.23; pin until migration is done
+
+    # JIT-compiled neighbour search
+    "numba>=0.56",
+
+    # Stellar physics
+    "extinction>=0.4",
+
+    # Plotting
+    "matplotlib>=3.6",
+    "corner>=2.2",
+    "getdist>=1.3",
+
+    # Utilities
+    "tqdm>=4.64",
+    "dill",
+    "joblib>=1.2",              # used via loky for parallel simulation
+]
+
+# ---------------------------------------------------------------------------
+# Optional dependency groups
+# ---------------------------------------------------------------------------
+[project.optional-dependencies]
+
+# Full tutorial / notebook environment
+notebooks = [
+    "jupyter>=1.0",
+    "ipykernel>=6.0",
+    "ipywidgets>=8.0",
+]
+
+# Development tools
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.4",
+    "black>=24.0",
+    "pre-commit>=3.0",
+]
+
+# Everything
+all = ["starwave[notebooks,dev]"]
+
+# ---------------------------------------------------------------------------
+# Project URLs
+# ---------------------------------------------------------------------------
+[project.urls]
+Homepage      = "https://github.com/kyding/starwave"
+Documentation = "https://github.com/kyding/starwave/blob/main/documentation.md"
+"Bug Tracker" = "https://github.com/kyding/starwave/issues"
+
+# ---------------------------------------------------------------------------
+# Package discovery
+# ---------------------------------------------------------------------------
+[tool.setuptools.packages.find]
+where = ["."]          # src layout would use ["src"]
+include = ["starwave*"]
+
+[tool.setuptools.package-data]
+starwave = [
+    "logo.png",
+    "*.md",
+]
+
+# ---------------------------------------------------------------------------
+# Version — read from git tags (e.g. v0.1.0)
+# ---------------------------------------------------------------------------
+[tool.setuptools_scm]
+write_to = "starwave/_version.py"
+
+# ---------------------------------------------------------------------------
+# Ruff linter
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length    = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select  = ["E", "F", "W", "I"]
+ignore  = ["E501"]   # long lines tolerated in docstrings
+
+# ---------------------------------------------------------------------------
+# Pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths    = ["tests"]
+addopts      = "-v --tb=short"
+
+# ---------------------------------------------------------------------------
+# Coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["starwave"]
+omit   = ["tests/*", "starwave/_version.py"]

@@ -5,3 +5,9 @@ test*
 .spyproject/*
 *.ipynb_checkpoints*
 *sbi-logs*
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.venv/
+.ipynb_checkpoints/
